@@ -57,6 +57,12 @@ Os campos ficam empilhados no celular e passam para duas colunas em telas maiore
 
 Os botoes **Agendar** dos cards abrem o calendario publico. Cada card informa a duracao do servico; o sistema oferece inicios em intervalos de 15 minutos e reserva o tempo exato do servico em blocos internos de 5 minutos. Os horarios respeitam expediente, intervalos, eventos, excecoes e reservas existentes. A gravacao usa uma transacao do Firestore para impedir que duas clientes ocupem simultaneamente o mesmo intervalo. Os campos de telefone formatam numeros brasileiros com DDD durante a digitacao, sem alterar o formato salvo no Firebase.
 
+No agendamento e na configuracao de lembretes, a mascara aceita telefone fixo
+ou celular com DDD e tambem o prefixo `+55`. Ao digitar alem de 11 digitos
+nacionais, o digito adicional nao e inserido e o numero valido pode ser enviado.
+Se for colado um numero longo, ele permanece visivel com aviso e precisa ser
+corrigido antes de enviar.
+
 Quando ha mais de uma profissional cadastrada, a cliente escolhe com quem deseja agendar antes de consultar as datas e horarios. A disponibilidade exibida e os bloqueios de reserva sao daquela profissional. O painel combina as reservas na agenda semanal, identifica o nome da profissional e permite filtrar a visualizacao por pessoa. Reservas simultaneas aparecem lado a lado na agenda semanal.
 
 O pedido exige nome e celular/WhatsApp e aparece no painel como **Aguardando contato**. **Confirmar e avisar** atualiza o status e **Cancelar e avisar** tambem remove os bloqueios de horario. Por padrao, essas acoes preparam mensagens para envio manual. Na secao WhatsApp, uma unica opcao permite que o robo envie confirmacoes e cancelamentos automaticamente quando estiver conectado; se estiver indisponivel, o painel prepara o envio manual. Em reservas confirmadas, **Alterar data/horario** permite reagendar a cliente dentro da disponibilidade da profissional, sem conflito com outra reserva; ao salvar, abre uma mensagem pronta com a nova data e horario. **Enviar lembrete** continua disponivel para envio manual, independentemente dos lembretes automaticos.
@@ -114,6 +120,10 @@ producao. A conexao e nao oficial e pode sofrer bloqueios.
    apenas os tipos de envio que pretende usar e salve. O codigo novo do robo
    precisa ser instalado no servidor e o processo reiniciado; publicar apenas
    o site nao atualiza o processo separado.
+
+Atualmente o robo fica no computador local. Ele so funciona com o processo
+ligado, internet disponivel e o computador sem suspensao. Depois de reiniciar
+o computador, execute `npm start` novamente na pasta `robo-whatsapp`.
 
 Para a atualizacao de confirmacoes e cancelamentos, publique primeiro as regras,
 depois o site e reinicie o robo com o codigo atualizado. A opcao comeca desligada;

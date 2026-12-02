@@ -185,7 +185,7 @@ async function main() {
       disableWelcome: true,
       updatesLog: false,
       disableGoogleAnalytics: true,
-      autoClose: 120000,
+      autoClose: 0,
       catchQR: (image) => {
         if (stopping && confirmLogoutQr) {
           if (typeof image === "string" && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(image) &&

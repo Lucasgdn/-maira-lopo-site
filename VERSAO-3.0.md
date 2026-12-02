@@ -2,15 +2,16 @@
 
 ## Situacao atual
 
-Este documento registra ideias e proximas etapas; a versao 3.0 ainda nao esta
-concluida. O projeto local inclui configuracao e processamento de lembretes,
-resumos e avisos de pedidos, ainda pendentes de validacao real pela proprietaria.
+Este documento registra o estado atual, ideias e proximas etapas; a versao 3.0
+ainda nao esta concluida. O projeto inclui configuracao e processamento de
+lembretes, resumos e avisos de pedidos, ainda sujeitos a validacao real pela
+proprietaria.
 Atualmente a agenda usa Firebase e identifica a profissional de cada reserva.
 O atalho manual de lembrete continua disponivel no painel.
 O pareamento real ja foi validado pelo usuario. A primeira biblioteca de conexao
 foi substituida pela alternativa WPPConnect. O robo tambem usa Firebase para
 se comunicar com o painel; a auditoria ainda aponta alertas transitivos do
-Firebase. Nao ativar envios em producao antes de validar a operacao.
+Firebase. Validar a operacao real antes de depender dos envios em producao.
 
 O painel permite escolher o numero particular, horarios e periodos dos
 resumos, pendentes do dia e antecedencias em horas ou dias. Cada tipo de envio
@@ -22,11 +23,33 @@ Uma opcao independente permite avisos automaticos de confirmacao e cancelamento.
 Quando nao houver robo compativel conectado, o painel mantem o envio manual.
 O botao de lembrete manual e as configuracoes de lembretes continuam independentes.
 
+## Registro de 25 de novembro de 2026
+
+- As regras do Firestore e o site com avisos automaticos foram publicados; o
+  robo foi atualizado e reiniciado no computador local. A conexao e a
+  capacidade de processar os novos avisos foram confirmadas, mas isso nao
+  substitui a validacao dos envios reais pela proprietaria.
+- Na secao **WhatsApp**, em **Configurar lembretes > Envios automaticos**, a
+  opcao **Avisar automaticamente ao confirmar ou cancelar uma reserva** liga
+  ou desliga os dois avisos. Ela nao controla os lembretes.
+- A mascara de telefone foi adicionada ao agendamento publico e a configuracao
+  de lembretes. Uma digitacao adicional alem do limite e recusada sem bloquear
+  o envio do numero valido; um numero longo colado fica visivel e deve ser
+  corrigido antes do envio. Sao aceitos telefones com DDD e com prefixo `+55`.
+- A ultima correcao da mascara foi publicada no site pela Vercel a partir do
+  commit `411af7a`. Foram executados testes de telefone e configuracoes,
+  verificacao de tipos, lint e testes isolados no navegador; nao foram criadas
+  reservas reais nem enviadas mensagens reais nesses testes.
+- Foi considerada uma maquina virtual gratuita, mas por enquanto o robo
+  permanece no computador local. Para funcionar, o processo precisa estar
+  ligado, com internet, e o computador nao pode entrar em suspensao. Depois
+  de reiniciar o computador, e necessario iniciar o robo novamente.
+
 ## Objetivo
 
 Criar um robo integrado a agenda para enviar lembretes de agendamentos e
 resumos diarios por WhatsApp, usando inicialmente o numero da esmalteria.
-O robo sera um processo separado do site, executado em um servidor.
+O robo e um processo separado do site, atualmente executado no computador local.
 
 ## Lembretes para clientes
 
@@ -63,10 +86,9 @@ O robo sera um processo separado do site, executado em um servidor.
   de funcionamento permanente.
 - O processo precisa ficar ligado e conectado, detectar desconexoes e permitir
   reconexao. Exibir no painel o estado da conexao e as falhas relevantes.
-- Considerar uma maquina virtual gratuita na Oracle Cloud enquanto o servidor
-  proprio nao estiver pronto. A disponibilidade e os limites do plano devem ser
-  verificados; o cadastro geralmente exige cartao. Depois, o processo podera ser
-  migrado para o servidor proprio, possivelmente exigindo novo pareamento.
+- A hospedagem em maquina virtual ficou para uma avaliacao futura. Verificar
+  requisitos de cadastro, disponibilidade, limites e custos antes de contratar.
+  A migracao pode exigir novo pareamento do WhatsApp.
 - GitHub pode guardar o codigo e Vercel hospedar o site, mas nao sao a escolha
   para manter este processo continuamente conectado.
 - Buscar ferramentas gratuitas, lembrando que energia, internet e eventuais
@@ -93,19 +115,18 @@ armazenamento persistente; ela nao deve ser compartilhada ou adicionada ao Git.
 - Durante o desenvolvimento, nao criar reservas reais de teste nem enviar
   mensagens a clientes. A validacao real fica para a proprietaria.
 
-## Etapas propostas
+## Proximas etapas
 
-1. Preparar o processo separado e o pareamento por QR no painel,
-   sem enviar mensagens nem consultar a agenda.
-2. Publicar as regras atualizadas e instalar o codigo novo no servidor do robo.
-3. Permitir que a proprietaria faca a validacao real antes de ativar os envios.
-4. Configurar a hospedagem continua.
+1. A proprietaria pode validar os fluxos reais de acordo com sua necessidade,
+   conferindo as mensagens e os estados no painel.
+2. Avaliar uma hospedagem continua quando desejar tirar o robo do computador.
+3. Definir o escopo e a prioridade das melhorias futuras.
 
 ## Decisoes em aberto
 
 - Se e como avisar alteracoes feitas depois do resumo.
 - Politica de retencao dos registros de envio.
-- Detalhes da hospedagem temporaria e validacao real da desconexao.
+- Detalhes de uma futura hospedagem continua e validacao real da desconexao.
 
 ## Melhorias futuras
 
