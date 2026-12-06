@@ -64,6 +64,7 @@ type Props = {
 };
 
 const LOCK_INTERVAL_MINUTES = 5;
+const BOOKING_WEEKS = 8;
 
 const modalInputClass =
   "mt-2 min-h-12 w-full rounded-xl border border-[#dfc6b4] bg-white px-4 text-base text-[#3e3e3e] outline-none focus:border-[#a36f5a] focus:ring-2 focus:ring-[#a36f5a]/20";
@@ -233,6 +234,7 @@ export default function BookingModal({ service, onClose }: Props) {
   );
   const [selectedProfessionalId, setSelectedProfessionalId] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+  const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const [selectedStartTime, setSelectedStartTime] = useState("");
   const [bookedSlotIds, setBookedSlotIds] = useState<Set<string>>(new Set());
   const [loadedSlotsKey, setLoadedSlotsKey] = useState("");
@@ -243,16 +245,24 @@ export default function BookingModal({ service, onClose }: Props) {
   const [bookingComplete, setBookingComplete] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const dates = useMemo(() => {
-    const result: Date[] = [];
-    for (let offset = 0; offset < 21; offset += 1) {
-      const date = new Date();
-      date.setHours(0, 0, 0, 0);
-      date.setDate(date.getDate() + offset);
-      result.push(date);
-    }
-    return result;
+  const weeks = useMemo(() => {
+    const currentWeekStart = new Date();
+    currentWeekStart.setHours(0, 0, 0, 0);
+    currentWeekStart.setDate(
+      currentWeekStart.getDate() - currentWeekStart.getDay(),
+    );
+
+    return Array.from({ length: BOOKING_WEEKS }, (_, weekIndex) =>
+      Array.from({ length: 7 }, (_, dayIndex) => {
+        const date = new Date(currentWeekStart);
+        date.setDate(
+          currentWeekStart.getDate() + weekIndex * 7 + dayIndex,
+        );
+        return date;
+      }),
+    );
   }, []);
+  const dates = useMemo(() => weeks.flat(), [weeks]);
 
   useEffect(() => {
     if (!firestore) return;
@@ -314,8 +324,15 @@ export default function BookingModal({ service, onClose }: Props) {
     [availability, dates, effectiveSelectedProfessionalId],
   );
 
+  const weekDates = weeks[selectedWeekIndex] ?? [];
+  const openDateKeys = new Set(openDates.map(dateKey));
+  const visibleOpenDates = weekDates.filter((date) =>
+    openDateKeys.has(dateKey(date)),
+  );
+
   const effectiveSelectedDate =
-    selectedDate || (openDates.length > 0 ? dateKey(openDates[0]) : "");
+    selectedDate ||
+    (visibleOpenDates.length > 0 ? dateKey(visibleOpenDates[0]) : "");
 
   useEffect(() => {
     if (!firestore || !effectiveSelectedDate) return;
@@ -658,6 +675,7 @@ export default function BookingModal({ service, onClose }: Props) {
                       onClick={() => {
                         setSelectedProfessionalId(professional.id);
                         setSelectedDate("");
+                        setSelectedWeekIndex(0);
                         setSelectedStartTime("");
                         setErrorMessage("");
                       }}
@@ -703,22 +721,78 @@ export default function BookingModal({ service, onClose }: Props) {
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#a87551]">
                     Escolha o dia e o horario
                   </p>
-                  {openDates.length === 0 ? (
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <button
+                      aria-label="Semana anterior"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#dfc6b4] bg-white text-xl text-[#321f18] hover:border-[#a87551] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87551] disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={selectedWeekIndex === 0}
+                      onClick={() => {
+                        setSelectedWeekIndex((index) => index - 1);
+                        setSelectedDate("");
+                        setSelectedStartTime("");
+                        setErrorMessage("");
+                      }}
+                      type="button"
+                    >
+                      <span aria-hidden="true">←</span>
+                    </button>
+                    <p
+                      aria-live="polite"
+                      className="min-w-0 flex-1 text-center text-sm font-semibold text-[#321f18]"
+                    >
+                      {selectedWeekIndex === 0
+                        ? "Semana atual"
+                        : `Semana ${selectedWeekIndex + 1} de ${BOOKING_WEEKS}`}
+                      <span className="mt-1 block text-xs font-normal capitalize text-[#8e6d59]">
+                        {new Intl.DateTimeFormat("pt-BR", {
+                          day: "numeric",
+                          month: "short",
+                        }).format(weekDates[0])}
+                        {" – "}
+                        {new Intl.DateTimeFormat("pt-BR", {
+                          day: "numeric",
+                          month: "short",
+                        }).format(weekDates[6])}
+                      </span>
+                    </p>
+                    <button
+                      aria-label="Próxima semana"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#dfc6b4] bg-white text-xl text-[#321f18] hover:border-[#a87551] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87551] disabled:cursor-not-allowed disabled:opacity-40"
+                      disabled={selectedWeekIndex === BOOKING_WEEKS - 1}
+                      onClick={() => {
+                        setSelectedWeekIndex((index) => index + 1);
+                        setSelectedDate("");
+                        setSelectedStartTime("");
+                        setErrorMessage("");
+                      }}
+                      type="button"
+                    >
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                  {visibleOpenDates.length === 0 ? (
                     <p className="mt-4 rounded-xl bg-white p-4 text-sm text-[#6b625b]">
-                      Ainda nao ha datas abertas para agendamento.
+                      {openDates.length === 0
+                        ? `Ainda nao ha datas abertas nas proximas ${BOOKING_WEEKS} semanas.`
+                        : "Nao ha dias disponiveis nesta semana. Use as setas para trocar a semana."}
                     </p>
                   ) : (
-                    <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-                      {openDates.map((openDate) => {
+                    <div
+                      className="mt-4 grid gap-1"
+                      style={{
+                        gridTemplateColumns: `repeat(${visibleOpenDates.length}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {visibleOpenDates.map((openDate) => {
                         const key = dateKey(openDate);
                         const isSelected = effectiveSelectedDate === key;
                         return (
                           <button
                             aria-pressed={isSelected}
-                            className={`min-w-[4.5rem] rounded-2xl border px-3 py-3 text-center ${
+                            className={`min-h-[72px] min-w-0 rounded-xl border px-0 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87551] ${
                               isSelected
                                 ? "border-[#321f18] bg-[#321f18] text-white"
-                                : "border-[#dfc6b4] bg-white text-[#321f18]"
+                                : "border-[#dfc6b4] bg-white text-[#321f18] hover:border-[#a87551]"
                             }`}
                             key={key}
                             onClick={() => {

@@ -7,3 +7,4 @@ out
 .wwebjs_auth/
 .wwebjs_cache/
 .wppconnect/
+.vercel

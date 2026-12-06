@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+robo-whatsapp
+.git
+.vercel
+.env*
+!.env.example
+*.log

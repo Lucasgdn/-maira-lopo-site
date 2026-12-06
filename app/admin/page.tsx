@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import AppointmentsPanel, { type Appointment } from "./appointments-panel";
 import WhatsAppPanel from "./whatsapp-panel";
+import FinancePanel from "./finance-panel";
 import AdminNavigation, { type AdminSection } from "./admin-navigation";
 import AdminHelp from "./admin-help";
 import { firebaseAuth, firebaseConfigured, firestore } from "../lib/firebase";
@@ -1049,7 +1050,7 @@ export default function AdminPage() {
               ☰
             </button>
             <p className="text-sm text-[#8a7b6e]">Painel <span aria-hidden="true">/</span> <strong className="text-[#5c4a3f]">
-              {({ inicio: "Início", agenda: "Agenda", reservas: "Reservas", profissionais: "Profissionais e horários", whatsapp: "WhatsApp" })[activeSection]}
+              {({ inicio: "Início", agenda: "Agenda", reservas: "Reservas", profissionais: "Profissionais e horários", financeiro: "Financeiro", whatsapp: "WhatsApp" })[activeSection]}
             </strong></p>
             <AdminHelp key={activeSection} section={activeSection} />
           </div>
@@ -1188,6 +1189,10 @@ export default function AdminPage() {
             <div hidden={activeSection !== "reservas"}>
               <h1 className="text-2xl font-bold text-[#493a33]">Reservas</h1>
               <AppointmentsPanel onAppointmentsChange={setAppointments} onLoadStateChange={setAppointmentsState} />
+            </div>
+
+            <div hidden={activeSection !== "financeiro"}>
+              <FinancePanel />
             </div>
 
             <div hidden={activeSection !== "agenda"}>

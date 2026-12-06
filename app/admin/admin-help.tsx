@@ -46,6 +46,16 @@ const help: Record<HelpSection, { title: string; tips: string[] }> = {
       "Clique em Salvar disponibilidade para que as alterações entrem em vigor.",
     ],
   },
+  financeiro: {
+    title: "Financeiro",
+    tips: [
+      "Quando uma reserva confirmada passa do horário de início, o valor do serviço entra no caixa automaticamente.",
+      "Use o botão Atualizar para buscar os dados mais recentes e lançar na hora o que já venceu, sem precisar recarregar a página.",
+      "Use Registrar saída para lançar gastos, como compra de material. Informe a descrição, o valor e a data.",
+      "Se a cliente não compareceu, use Estornar no lançamento: ele sai do saldo, mas fica no histórico.",
+      "O botão Zerar caixa é para a fase de testes e exige digitar ZERAR. Ele não apaga reservas, agenda nem profissionais.",
+    ],
+  },
   whatsapp: {
     title: "Conexão do WhatsApp",
     tips: [

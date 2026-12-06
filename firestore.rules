@@ -133,6 +133,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /cashEntries/{entryId} {
+      allow read, delete: if isActiveAdmin();
+      allow create: if isActiveAdmin()
+        && request.resource.data.keys().hasOnly([
+          "kind", "amount", "date", "description", "appointmentId", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.kind in ["in", "out"]
+        && request.resource.data.amount is int
+        && request.resource.data.amount > 0
+        && request.resource.data.date is string
+        && request.resource.data.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 2
+        && request.resource.data.description.size() <= 200
+        && (request.resource.data.appointmentId == null
+          || request.resource.data.appointmentId is string)
+        && request.resource.data.status == "active"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.kind == "out" || request.resource.data.appointmentId != null);
+      allow update: if isActiveAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "updatedAt"])
+        && request.resource.data.status in ["active", "reversed"]
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /appointments/{appointmentId} {
       allow get, list: if isActiveAdmin() || isActiveBot();
       allow create: if (request.auth == null || isActiveAdmin())
