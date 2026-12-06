@@ -8,3 +8,4 @@ out
 .wwebjs_cache/
 .wppconnect/
 .vercel
+tsconfig.tsbuildinfo
